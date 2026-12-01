@@ -28,25 +28,48 @@ public:
     /** @brief Empties the block and sets the links to -1. */
     void clear();
 
-    /** @brief Reads block number rbn from the file. */
+    /**
+     * @brief Reads a block from the sequence set file.
+     * @param file Input stream for the sequence set.
+     * @param rbn Relative block number.
+     * @param header Header containing file layout information.
+     * @return True if the block was successfully read.
+     */
     bool read(istream& file, int rbn, HeaderBuffer& header);
 
-    /** @brief Writes the block to block number rbn in the file. */
+    /**
+     * @brief Writes a fixed-size block to the sequence set file.
+     * @param file Output stream for the sequence set.
+     * @param rbn Relative block number.
+     * @param header Header containing file layout information.
+     * @return True if the write succeeds.
+     */
     bool write(ostream& file, int rbn, HeaderBuffer& header);
 
-    /** @brief Returns true if the record fits in the block. */
+    /**
+     * @brief Checks whether a packed record fits in the block.
+     * @param record Length-indicated record buffer.
+     * @return True if sufficient space is available.
+     */
     bool fits(LengthIndicatedBuffer& record);
 
     /** @brief Adds a record to the end of the block (records have to be added in order).
-     * @return false if it doesn't fit.
+     * @param record Record buffer to append.
+     * @return True on success, false if insufficient space exists.
      */
     bool addRecord(LengthIndicatedBuffer& record);
 
-    /** @brief Unpacks all the records in the block into a sorted vector. */
+    /**
+     * @brief Unpacks and sorts the records stored in the block.
+     * @param recordList Output vector containing unpacked records.
+     * @return True if all expected records are unpacked.
+     */
     bool unpack(vector<ZipCodeRecord>& recordList);
 
     /** @brief Puts these records in the block (doesn't change the links).
-     * @return false if they don't all fit.
+     * @param recordList Records to sort and pack.
+     * @return True if all records fit, false otherwise.
+     * @note A failed operation clears the packed records.
      */
     bool pack(vector<ZipCodeRecord> recordList);
 
@@ -58,13 +81,31 @@ public:
     /** @brief Returns true if it's an avail block. */
     bool isAvail();
 
+    /** @brief Gets the number of stored records.
+     * @return Record count.
+     */
     int getCount();
+    /** @brief Gets the previous block link.
+     * @return Previous RBN, or -1 if none.
+     */
     int getPrev();
+    /** @brief Gets the next block link.
+     * @return Next RBN, or -1 if none.
+     */
     int getNext();
+    /** @brief Updates the previous block link.
+     * @param rbn Previous relative block number.
+     */
     void setPrev(int rbn);
+    /** @brief Updates the next block link.
+     * @param rbn Next relative block number.
+     */
     void setNext(int rbn);
 
-    /** @brief Returns the biggest zip code in the block. */
+    /**
+     * @brief Retrieves the highest ZIP code in a sorted block.
+     * @return Last stored ZIP code, or -1 if no keys exist.
+     */
     int getHighestKey();
 
     /** @brief Returns all the zip codes in the block (for the dumps). */
@@ -76,15 +117,19 @@ public:
     /** @brief Bytes the records can use (block size minus the 15 byte overhead). */
     int usableBytes();
 
-    /** @brief Returns true if the block is less than minPercent full. */
+    /**
+     * @brief Checks whether block occupancy is below the minimum.
+     * @param minPercent Minimum occupancy percentage.
+     * @return True if the block is below the specified capacity.
+     */
     bool isUnderfull(int minPercent);
 
 private:
-    int blockSize;
-    int count;
-    int prev;
-    int next;
-    string records; // all the records in the block put together
+    int blockSize; ///< Total block size in bytes.
+    int count; ///< Number of stored records.
+    int prev; ///< Previous relative block number.
+    int next; ///< Next active or available block number.
+    string records; ///< Concatenated length-indicated records.
 };
 
 #endif

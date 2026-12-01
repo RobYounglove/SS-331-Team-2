@@ -1,5 +1,8 @@
 /** @file HeaderBuffer.cpp
  * @brief Implements the header buffer.
+ * @details Handles serialization and parsing of metadata for
+ * length-indicated and blocked sequence set files.
+ * Numeric metadata uses padded ASCII values where applicable.
  */
 #include "HeaderBuffer.h"
 #include <cstdlib>
@@ -12,6 +15,7 @@ string padNumber(int value, int width){
     if(value < 0){
         return "-" + padNumber(-value, width - 1);
     }
+    // Format the number with leading zeros.
     stringstream ss;
     ss << setw(width) << setfill('0') << value;
     return ss.str();
@@ -63,6 +67,7 @@ string HeaderBuffer::makeHeaderText(){
         ss << "IndexSchema=" << indexSchema << "\n";
     }
 
+    // Store the total number of records.
     ss << "RecordCount=" << padNumber(recordCount, 10) << "\n";
 
     if(isBlocked()){
@@ -104,6 +109,7 @@ bool HeaderBuffer::read(istream& file){
         return false;
     }
 
+    // Convert the ASCII size prefix into a byte count.
     headerSize = atoi(sizeText);
     if(headerSize <= 6){
         cout << "Error: bad header size " << sizeText << endl;
@@ -132,6 +138,7 @@ bool HeaderBuffer::read(istream& file){
         return false;
     }
 
+    // Restore metadata shared by both file structures.
     fileStructureType = values["FileStructureType"];
     version = atoi(values["Version"].c_str());
     recordLengthBytes = atoi(values["RecordLengthBytes"].c_str());
@@ -140,6 +147,7 @@ bool HeaderBuffer::read(istream& file){
     primaryKeyField = atoi(values["PrimaryKeyField"].c_str());
     stale = (values["Stale"] == "1");
 
+    // Restore metadata specific to blocked sequence sets.
     if(isBlocked()){
         blockSize = atoi(values["BlockSize"].c_str());
         minBlockCapacity = atoi(values["MinBlockCapacity"].c_str());

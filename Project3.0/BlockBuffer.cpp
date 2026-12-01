@@ -27,6 +27,7 @@ bool BlockBuffer::read(istream& file, int rbn, HeaderBuffer& header){
     string data(blockSize, ' ');
 
     file.clear();
+    // Calculate the physical byte offset of the requested block.
     file.seekg(header.headerSize + rbn * blockSize);
     if(!file.read(&data[0], blockSize)){
         cout << "Error: couldn't read block " << rbn << endl;
@@ -78,6 +79,7 @@ bool BlockBuffer::write(ostream& file, int rbn, HeaderBuffer& header){
     }
     data += '\n';
 
+    // Position the output stream at the target block.
     file.seekp(header.headerSize + rbn * blockSize);
     file.write(data.c_str(), blockSize);
     return !file.fail();
@@ -91,6 +93,7 @@ bool BlockBuffer::addRecord(LengthIndicatedBuffer& record){
     if(!fits(record)){
         return false;
     }
+    // Append the serialized record and update the record count.
     records += record.getPacked();
     count++;
     return true;
@@ -111,12 +114,14 @@ bool BlockBuffer::unpack(vector<ZipCodeRecord>& recordList){
     }
 
     // should already be sorted but just in case
+    // Maintain ascending ZIP code order.
     sort(recordList.begin(), recordList.end());
 
     return recordList.size() == count;
 }
 
 bool BlockBuffer::pack(vector<ZipCodeRecord> recordList){
+    // Maintain ascending ZIP code order.
     sort(recordList.begin(), recordList.end());
 
     records = "";
@@ -135,6 +140,7 @@ bool BlockBuffer::pack(vector<ZipCodeRecord> recordList){
 
 void BlockBuffer::makeAvail(int nextAvail){
     clear();
+    // Link the empty block to the next available block.
     next = nextAvail;
 }
 
