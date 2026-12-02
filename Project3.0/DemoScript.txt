@@ -1,0 +1,36 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261202001222
+Username: JACOBS-DESKTOP\Jacob
+RunAs User: JACOBS-DESKTOP\Jacob
+Configuration Name: 
+Machine: JACOBS-DESKTOP (Microsoft Windows NT 10.0.26300.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+Process ID: 18452
+PSVersion: 5.1.26100.9818
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.9818
+BuildVersion: 10.0.26100.9818
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is DemoScript.txt
+PS C:\Users\Jacob\Desktop\3.0\repo\Project3.0> ..\..\build\CsvToLI.exe -i ..\us_postal_codes.csv; ..\..\build\SSCreate.exe
+
+
+PS C:\Users\Jacob\Desktop\3.0\repo\Project3.0> ..\..\build\CsvToLI.exe -i ..\..\build\small.csv -o small.li.txt; ..\..\build\SSCreate.exe -i small.li.txt -o small.ss.txt -x small.idx.txt -b 320
+
+
+PS C:\Users\Jacob\Desktop\3.0\repo\Project3.0> ..\..\build\SSDump.exe -d small.ss.txt -physical -logical -index
+
+PS C:\Users\Jacob\Desktop\3.0\repo\Project3.0> ..\..\build\SSSearch.exe -d us_postal_codes.ss.txt -Z56301 -Z501 -Z99950 -Z56305 -Z99999
+
+PS C:\Users\Jacob\Desktop\3.0\repo\Project3.0> ..\..\build\SSExtrema.exe -d us_postal_codes.ss.txt
+
+PS C:\Users\Jacob\Desktop\3.0\repo\Project3.0> Stop-Transcript
+**********************
+Windows PowerShell transcript end
+End time: 20261202001259
+**********************

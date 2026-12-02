@@ -1,0 +1,5 @@
+SimpleIndex DataFile=small.ss.txt Entries=00004
+56308 00000
+56314 00001
+56320 00002
+56326 00003
